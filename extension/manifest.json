@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "SIWC 번역",
+  "version": "0.1.2",
+  "description": "ChatGPT 계정을 사용해 선택 영역과 페이지를 번역합니다.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyjP0bCjUi2vK95pqmS/PwynqZ//Af22EL3Acqis8tPcZNg54Zi1LITM5KaKJ5yMn4nncD6v28p7lxkuTwWJ7H7+9TW8MfvUALAuYR4I6eKhAX2MDubNJgk0Tj5D0DRNnOm+ik2kQculBsgbmVX2ThcF4tnGb9SLVgH5RXCfQ7+xiw97BtjGd64B1+Lxj8WsrIatQAtnD8zsU6UBSlQmDlYo4CkaKKHXknCuQMmGw83iK7/iPBsYOJIwph84rCpJbMv0HSjChb2JoRzJpvr6QxTN2Ow1mpzaUNl7Skbb+MoQLdV0tpYzAaiB5Yc3bgpli2o5HoFM+7r/Grqk16teQqQIDAQAB",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "storage",
+    "nativeMessaging"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "SIWC 번역", "default_popup": "popup.html" },
+  "options_page": "options.html"
+}

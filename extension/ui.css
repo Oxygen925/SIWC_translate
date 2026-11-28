@@ -1,0 +1,158 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, "Malgun Gothic", sans-serif;
+  color: #edf2fa;
+  background: #10151f;
+  --surface: #181f2c;
+  --input: #101722;
+  --border: #37465b;
+  --muted: #a9b8cd;
+  --accent: #9fc7ff;
+  --primary: #3869ac;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  padding: 25px;
+}
+.popup {
+  width: 340px;
+  background: var(--surface);
+}
+.eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+h1 {
+  font-size: 25px;
+  line-height: 1.3;
+  letter-spacing: -0.04em;
+  margin: 12px 0;
+}
+p {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 13px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 14px;
+  cursor: pointer;
+  font-weight: 650;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.primary {
+  background: var(--primary);
+  color: white;
+}
+.primary:hover {
+  background: #4075bd;
+}
+.secondary {
+  background: #29364a;
+  color: inherit;
+}
+.secondary:hover {
+  background: #34445c;
+}
+.popup button {
+  width: 100%;
+  margin-top: 9px;
+  text-align: left;
+}
+.popup button span {
+  float: right;
+}
+.settings {
+  max-width: 680px;
+  margin: 45px auto;
+  padding: 0 20px 50px;
+}
+.settings h1 {
+  font-size: 32px;
+}
+.settings section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-top: 18px;
+  box-shadow: 0 4px 20px #0003;
+}
+h2 {
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 18px 0 8px;
+}
+input[type="text"],
+select,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: inherit;
+  background: var(--input);
+}
+textarea {
+  resize: vertical;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.check input {
+  accent-color: var(--accent);
+}
+.status {
+  margin: 16px 0;
+  padding: 12px;
+  background: var(--input);
+  border-radius: 9px;
+  font-size: 13px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hint {
+  font-size: 12px;
+}
+a {
+  color: var(--accent);
+  font-size: 13px;
+}
+.message {
+  color: #ffd09b;
+  white-space: pre-wrap;
+}

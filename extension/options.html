@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="ui.css" />
+    <title>SIWC 번역 설정</title>
+  </head>
+  <body>
+    <main class="settings">
+      <div class="eyebrow">SIWC TRANSLATE</div>
+      <h1>번역 설정</h1>
+      <p>계정을 연결하고 나에게 맞는 번역을 설정하세요.</p>
+      <section>
+        <h2>ChatGPT 연결</h2>
+        <p>
+          선택한 글 또는 페이지 텍스트가 번역을 위해 OpenAI로 전송되며 ChatGPT
+          플랜 사용량이 적용됩니다.
+        </p>
+        <label class="check"
+          ><input type="checkbox" id="consent" /> 위 전송 안내를
+          확인했습니다.</label
+        >
+        <div id="status" class="status">연결 상태 확인 중…</div>
+        <div class="row">
+          <button class="primary" id="login">Continue with ChatGPT</button
+          ><button class="secondary" id="reconnect">선택 계정 다시 연결</button
+          ><button class="secondary" id="logout">연결 해제</button>
+        </div>
+        <label>연결 계정<select id="accounts"></select></label
+        ><a
+          href="https://chatgpt.com/#settings/Usage"
+          target="_blank"
+          rel="noopener"
+          >ChatGPT 사용량 관리 ↗</a
+        >
+      </section>
+      <section>
+        <h2>번역 환경</h2>
+        <label>번역 모델<select id="model"></select></label>
+        <p class="hint">
+          GPT-6 Luna는 Medium 추론 강도를 사용합니다. 다른 모델은 서비스 기본
+          설정을 사용합니다.
+        </p>
+        <label
+          >목표 언어<input
+            id="language"
+            type="text"
+            maxlength="100"
+            placeholder="한국어" /></label
+        ><label
+          >번역 지시 프롬프트<textarea
+            id="prompt"
+            rows="6"
+            maxlength="12000"
+            placeholder="빈 값은 기본 지시를 사용합니다."
+          ></textarea>
+        </label>
+        <div class="row">
+          <button class="primary" id="save">저장</button
+          ><button class="secondary" id="reset">기본값 복원</button>
+        </div>
+      </section>
+      <p id="message" class="message" role="status"></p>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

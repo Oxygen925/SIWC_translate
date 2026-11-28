@@ -1,0 +1,13 @@
+node_modules/
+*.exe
+*.log
+*.dpapi
+.env
+.env.*
+*.pem
+*.pfx
+*.key
+credentials*.tmp
+chatgpt-auth.json
+node-path.txt
+vivaldi-path.txt

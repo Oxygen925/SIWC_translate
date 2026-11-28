@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="ui.css" />
+    <title>SIWC 번역</title>
+  </head>
+  <body class="popup">
+    <main>
+      <div class="eyebrow">SIWC TRANSLATE</div>
+      <h1>읽는 흐름 그대로,<br />번역을 곁에.</h1>
+      <p>
+        현재 페이지의 텍스트를 번역합니다. 선택한 글만 번역하려면 우클릭 메뉴를
+        이용하세요.
+      </p>
+      <button class="primary" id="translate">
+        이 페이지 번역 <span>→</span></button
+      ><button class="secondary" id="settings">설정</button>
+      <p id="message" class="message" role="status"></p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
