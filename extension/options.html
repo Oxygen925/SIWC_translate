@@ -38,9 +38,20 @@
       <section>
         <h2>번역 환경</h2>
         <label>번역 모델<select id="model"></select></label>
+        <label
+          >추론 강도<select id="effort">
+            <option value="default">모델 기본값</option>
+            <option value="none">None</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="xhigh">Extra high</option>
+            <option value="max">Max</option>
+          </select></label
+        >
         <p class="hint">
-          GPT-6 Luna는 Medium 추론 강도를 사용합니다. 다른 모델은 서비스 기본
-          설정을 사용합니다.
+          모델별 지원 강도가 다를 수 있습니다. 지원하지 않으면 다른 강도를
+          선택하세요.
         </p>
         <label
           >목표 언어<input

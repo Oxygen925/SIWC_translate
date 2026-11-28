@@ -26,6 +26,10 @@ node extension-tests/vivaldi-smoke.mjs --dom
 
 두 번째 검사는 호스트 설치 후 임시 Vivaldi 프로필에서 우클릭 메뉴 등록과 로컬 호스트 연결을 확인합니다. 기본 경로와 다른 곳에 Vivaldi를 설치했다면 뒤에 `vivaldi.exe`의 전체 경로를 인수로 전달합니다. 세 번째 검사는 Chrome에서 모의 번역 응답으로 선택 영역과 페이지 번역의 표시 및 복구를 확인합니다. 실제 번역을 확인하려면 본인 계정으로 로그인하고, 일반 페이지에서 짧은 글을 선택해 번역합니다.
 
+## 라이선스
+
+이 프로젝트의 코드는 [MIT 라이선스](LICENSE)로 제공됩니다. ChatGPT 계정 연결과 플랜 사용에는 별도로 [Sign in with ChatGPT 약관](https://openai.com/policies/sign-in-with-chatgpt-terms/)이 적용됩니다.
+
 ### 관련 문서
 
 [확장 명세서](docs/superpowers/specs/2026-11-28-siwc-vivaldi-translation-design.md) · [SIWC 등록 및 로그인](https://developers.openai.com/siwc/token-sharing-open-source/sign-in) · [SIWC 모델 및 추론](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference)

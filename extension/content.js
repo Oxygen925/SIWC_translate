@@ -18,11 +18,17 @@
   function remember(item, key, text) {
     cache.set(item.node, { key, original: item.original, text });
   }
-  const send = (m) =>
-    chrome.runtime.sendMessage(m).then((r) => {
-      if (!r?.ok) throw r?.error || { message: "연결이 끊겼습니다." };
-      return r.data;
-    });
+  async function send(m) {
+    let response;
+    try {
+      response = await chrome.runtime.sendMessage(m);
+    } catch {
+      throw { message: "확장 연결이 종료되었습니다. 페이지를 새로고침해 주세요." };
+    }
+    if (!response?.ok)
+      throw response?.error || { message: "연결이 끊겼습니다." };
+    return response.data;
+  }
   function cancel(job) {
     if (job) {
       job.stopped = true;
@@ -45,6 +51,8 @@
         .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
         .title { font-weight: 700; font-size: 15px; }
         .body { white-space: pre-wrap; max-height: 40vh; overflow: auto; overflow-wrap: anywhere; }
+        details { margin-top: 10px; color: #a9b8cd; font-size: 12px; }
+        summary { cursor: pointer; }
         .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
         button { font: inherit; border: 1px solid #37465b; background: #29364a; color: inherit; padding: 6px 11px; border-radius: 8px; cursor: pointer; }
         button:hover { background: #34445c; }
@@ -116,8 +124,35 @@
         item.node.nodeValue === item.applied
       )
         item.node.nodeValue = item.original;
+      if (item.applied !== null) item.savedTranslation = item.applied;
       item.applied = null;
     }
+  }
+  function addViewToggle(box, job) {
+    const toggle = button(box, "원문 보기", () => {
+      if (toggle.textContent === "원문 보기") {
+        const wasRunning = job.running && !job.stopped;
+        cancel(job);
+        restore();
+        toggle.textContent = "번역 보기";
+        if (wasRunning && !box.actions.querySelector('[data-resume]')) {
+          const resume = button(box, "남은 부분 번역", () => {
+            toggle.click();
+            startPage(pageState.config, true);
+          });
+          resume.dataset.resume = "";
+        }
+      } else {
+        for (const item of pageState?.items || []) {
+          if (item.savedTranslation !== undefined && item.node.isConnected &&
+              item.node.nodeValue === item.original && eligible(item.node)) {
+            item.node.nodeValue = item.savedTranslation;
+            item.applied = item.savedTranslation;
+          }
+        }
+        toggle.textContent = "원문 보기";
+      }
+    });
   }
   function editable(node) {
     const el = node?.nodeType === 1 ? node : node?.parentElement;
@@ -298,6 +333,7 @@
       }
     }
     cancel(pageJob);
+    const started = performance.now();
     if (pageState && !continuation && pageState.key !== key) {
       restore();
       pageState.box.host.remove();
@@ -321,24 +357,77 @@
         stopped: false,
         url: location.href,
       });
+    const profile = {
+      started,
+      prepared: 0,
+      requests: 0,
+      waiting: 0,
+      ended: null,
+      timings: [],
+    };
+    box.body.parentElement.querySelector("details")?.remove();
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "속도 정보";
+    const metrics = document.createElement("div");
+    details.append(summary, metrics);
+    box.body.after(details);
+    function updateProfile() {
+      const total = (profile.ended ?? performance.now()) - profile.started;
+      const seconds = (ms) => (ms / 1000).toFixed(2);
+      metrics.textContent = `준비 ${seconds(profile.prepared)}초 · 요청 ${profile.requests}회 · 요청 대기 합계 ${seconds(profile.waiting)}초 · 총 ${seconds(total)}초`;
+      for (const [index, entry] of profile.timings.entries()) {
+        const line = document.createElement("div");
+        const { timing, input, output } = entry;
+        const counts = `입력 ${input}자 · 출력 ${output === null ? "미완료" : output + "자"}`;
+        if (!timing) {
+          line.textContent = `요청 ${index + 1} · ${counts} · 상세 시간 없음`;
+          metrics.append(line);
+          continue;
+        }
+        const first =
+          timing.firstTextMs === null
+            ? "없음"
+            : seconds(timing.firstTextMs) + "초";
+        line.textContent = `요청 ${index + 1} · ${counts} · 서버 응답 시작 ${seconds(timing.headersMs)}초 · 첫 번역 글자 ${first} · 요청 완료 ${seconds(timing.completeMs)}초`;
+        metrics.append(line);
+      }
+    }
+    async function measuredSend(message) {
+      const requestStart = performance.now();
+      profile.requests++;
+      const entry = {
+        input: message.units.reduce(
+          (total, unit) => total + [...unit.text].length,
+          0,
+        ),
+        output: null,
+        timing: null,
+      };
+      profile.timings.push(entry);
+      updateProfile();
+      try {
+        const result = await send(message);
+        entry.output = result.units.reduce(
+          (total, unit) => total + [...unit.text].length,
+          0,
+        );
+        entry.timing = result.timing || null;
+        return result;
+      } finally {
+        profile.waiting += performance.now() - requestStart;
+        updateProfile();
+      }
+    }
     box.actions.replaceChildren();
     button(box, "취소", () => {
       cancel(job);
       box.body.textContent = "취소했습니다. 완료된 번역은 유지됩니다.";
       box.actions.replaceChildren();
-      button(box, "원문 보기", () => {
-        restore();
-        box.host.remove();
-        pageState = null;
-      });
+      addViewToggle(box, job);
       button(box, "남은 부분 번역", () => startPage(config, true));
     });
-    button(box, "원문 보기", () => {
-      cancel(job);
-      restore();
-      box.host.remove();
-      pageState = null;
-    });
+    addViewToggle(box, job);
     let count = 0;
     const selected = [];
     const blocks = new Map();
@@ -369,12 +458,17 @@
       if (portion.next < portion.total) break;
     }
     if (!selected.length) {
+      profile.prepared = performance.now() - started;
+      profile.ended = performance.now();
+      updateProfile();
       box.body.textContent = state.items.length
         ? "번역이 완료되었습니다."
         : "번역할 텍스트가 없습니다.";
       return;
     }
     const last = selected[selected.length - 1];
+    profile.prepared = performance.now() - started;
+    updateProfile();
     const partial =
       last.next < last.total || last.index < state.items.length - 1;
     box.body.textContent = partial
@@ -394,7 +488,7 @@
               text: first.parts[j],
               blockId: blocks.get(item.block),
             };
-            const result = await send({
+            const result = await measuredSend({
               type: "translate",
               job: job.id,
               mode: "page",
@@ -448,7 +542,7 @@
                 text: entry.parts[j],
                 blockId: blocks.get(entry.item.block),
               };
-              const result = await send({
+              const result = await measuredSend({
                 type: "translate",
                 job: job.id,
                 mode: "page",
@@ -466,7 +560,7 @@
               text: e.item.original,
               blockId: blocks.get(e.item.block),
             }));
-            const result = await send({
+            const result = await measuredSend({
               type: "translate",
               job: job.id,
               mode: "page",
@@ -496,11 +590,7 @@
         ? "일부 번역이 완료되었습니다."
         : "번역이 완료되었습니다.";
       box.actions.replaceChildren();
-      button(box, "원문 보기", () => {
-        restore();
-        box.host.remove();
-        pageState = null;
-      });
+      addViewToggle(box, job);
       if (partial) button(box, "남은 부분 번역", () => startPage(config, true));
     })()
       .catch((e) => {
@@ -508,15 +598,13 @@
         box.body.textContent = errorText(e);
         box.actions.replaceChildren();
         button(box, "다시 시도", () => startPage(config, true));
-        button(box, "원문 보기", () => {
-          restore();
-          box.host.remove();
-          pageState = null;
-        });
+        addViewToggle(box, job);
         addUsage(box, e);
       })
       .finally(() => {
         job.running = false;
+        profile.ended = performance.now();
+        updateProfile();
       });
   }
   let url = location.href;

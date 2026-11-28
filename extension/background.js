@@ -56,6 +56,7 @@ async function settings(checkModel = true) {
     "targetLanguage",
     "prompt",
     "models",
+    "effort",
   ]);
   if (!s.consent)
     throw { code: "consent", message: "설정에서 전송 안내에 동의해 주세요." };
@@ -82,6 +83,7 @@ async function settings(checkModel = true) {
   return {
     accountId: status.activeAccountId,
     model: selected,
+    effort: s.effort || "medium",
     targetLanguage: (s.targetLanguage || "한국어").trim() || "한국어",
     prompt: s.prompt || "",
   };
@@ -161,7 +163,9 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (
     area === "local" &&
-    ["consent", "models", "targetLanguage", "prompt"].some((k) => k in changes)
+    ["consent", "models", "effort", "targetLanguage", "prompt"].some(
+      (k) => k in changes,
+    )
   )
     stopAll();
 });

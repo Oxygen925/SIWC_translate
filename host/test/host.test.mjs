@@ -31,6 +31,12 @@ test('Luna request isolates page content and uses Medium', () => {
   assert.equal(payload.tools, undefined);
 });
 
+test('reasoning effort is selected explicitly or omitted for model default', () => {
+  const request = { model: 'gpt-6-luna', targetLanguage: '한국어', mode: 'selection', units: [{ id: '1', text: 'Hello' }] };
+  assert.deepEqual(translationPayload({ ...request, effort: 'low' }).reasoning, { effort: 'low' });
+  assert.equal(translationPayload({ ...request, effort: 'default' }).reasoning, undefined);
+});
+
 test('completed stream accepts only the requested unit IDs', async () => {
   const output = [{ type: 'message', content: [{ type: 'output_text', text: '{"units":[{"id":"1","text":"번역"}]}' }] }];
   const event = (body) => new Response('data: ' + JSON.stringify(body) + '\r\n\r\n');

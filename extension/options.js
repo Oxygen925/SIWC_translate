@@ -79,11 +79,13 @@ async function refresh() {
     "targetLanguage",
     "prompt",
     "models",
+    "effort",
   ]);
   $("#consent").checked = !!s.consent;
   $("#language").value = s.targetLanguage || "한국어";
   $("#prompt").value = s.prompt || "";
   modelMap = s.models || {};
+  $("#effort").value = s.effort || "medium";
   await refresh();
 })();
 $("#consent").onchange = () =>
@@ -131,6 +133,7 @@ $("#save").onclick = async () => {
   }
   await chrome.storage.local.set({
     models: modelMap,
+    effort: $("#effort").value,
     targetLanguage: $("#language").value.trim() || "한국어",
     prompt: $("#prompt").value.trim(),
   });

@@ -135,6 +135,9 @@ async function runDomTest(targets) {
     await evaluate(dismiss);
     await evaluate('void finishPageRequest()');
     await poll(() => evaluate('document.querySelector("#source").textContent === "안녕 세상!"'), 'inline page translation');
+    await poll(() => evaluate('panels.at(-1).querySelector("details div").textContent.includes("요청 1회")'), 'translation timing metrics');
+    assert.match(await evaluate('panels.at(-1).querySelector("details div").textContent'), /입력 30자 · 출력 12자/);
+    assert.equal(await evaluate('panels.at(-1).querySelector("details div").textContent.includes("Hello")'), false);
     assert.equal(await evaluate('document.querySelector("#second").textContent'), '다른 문단.');
     assert.equal(await evaluate(displayed), 'none');
     await evaluate('handleStart({type:"start", mode:"page", config:{targetLanguage:"한국어"}})');
@@ -147,6 +150,11 @@ async function runDomTest(targets) {
     assert.equal(await evaluate('document.querySelector("#source a").getAttribute("href")'), '/example');
     await evaluate('[...panels.at(-1).querySelectorAll("button")].find(button => button.textContent === "원문 보기").click()');
     assert.equal(await evaluate('document.querySelector("#source").textContent'), 'Hello world!');
+    assert.equal(await evaluate('panels.at(-1).host.isConnected'), true);
+    await evaluate('[...panels.at(-1).querySelectorAll("button")].find(button => button.textContent === "번역 보기").click()');
+    assert.equal(await evaluate('document.querySelector("#source").textContent'), '안녕 세상!');
+    assert.equal(await evaluate('requests.length'), 1);
+    await evaluate('[...panels.at(-1).querySelectorAll("button")].find(button => button.textContent === "원문 보기").click()');
     await evaluate(`
       requests.length = 0;
       const firstBatch = document.createElement('p');
@@ -160,6 +168,13 @@ async function runDomTest(targets) {
     `);
     await poll(() => evaluate('panels.at(-1)?.querySelector(".body").textContent.includes("완료")'), 'page translation with pending node hidden');
     assert.deepEqual(await evaluate('requests.map(message => message.units.map(unit => unit.text.length))'), [[4000]]);
+    await evaluate(`
+      chrome.runtime.sendMessage = () => { throw new Error('Extension context invalidated.'); };
+      history.pushState({}, '', '/next');
+    `);
+    await new Promise(resolve => setTimeout(resolve, 650));
+    await evaluate('handleStart({type:"start", mode:"page", config:{targetLanguage:"한국어"}})');
+    await poll(() => evaluate('panels.at(-1)?.querySelector(".body").textContent.includes("페이지를 새로고침")'), 'invalidated extension notice');
     console.log('Browser DOM test passed: multi-paragraph batching, popup dismissal, and original restoration.');
   } finally {
     socket.close();

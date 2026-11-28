@@ -4,9 +4,10 @@ import { listModels, requestTranslation } from './translation.mjs';
 const text = (value, max) => typeof value === 'string' && value.length > 0 && value.length <= max;
 
 function validateTranslation(request) {
-  const { model, targetLanguage, prompt, mode, units } = request;
+  const { model, effort, targetLanguage, prompt, mode, units } = request;
   if (!text(model, 150) || !/^[a-z0-9._-]+$/i.test(model) ||
       !text(targetLanguage, 100) || !targetLanguage.trim() ||
+      (effort !== undefined && !['default', 'none', 'low', 'medium', 'high', 'xhigh', 'max'].includes(effort)) ||
       (prompt !== undefined && (typeof prompt !== 'string' || prompt.length > 12000)) ||
       !['selection', 'page'].includes(mode) ||
       !Array.isArray(units) || !units.length || units.length > 1000) throw new AppError('invalid_request');
@@ -21,7 +22,7 @@ function validateTranslation(request) {
     return { id: unit.id, text: unit.text, ...(unit.blockId === undefined ? {} : { blockId: unit.blockId }) };
   });
   if (characters > (mode === 'page' ? 4000 : 5000)) throw new AppError('invalid_request');
-  return { model, targetLanguage, prompt, mode, units: clean };
+  return { model, effort, targetLanguage, prompt, mode, units: clean };
 }
 
 export function createDispatcher(accounts) {
